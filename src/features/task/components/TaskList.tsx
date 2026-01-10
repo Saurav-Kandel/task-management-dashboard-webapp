@@ -192,6 +192,22 @@ export const TaskList: React.FC = () => {
 									</Box>
 								);
 							}}
+							MenuProps={{
+								PaperProps: {
+									sx: {
+										'& .MuiMenuItem-root.Mui-selected': {
+											backgroundColor: 'lightgray',
+											'&:hover': {
+												backgroundColor: 'lightblue',
+											},
+											borderBottom: '1px solid black',
+										},
+										'& .MuiMenuItem-root:hover': {
+											backgroundColor: 'lightblue',
+										},
+									},
+								},
+							}}
 						>
 							{TASK_STATUSES.map((status) => (
 								<MenuItem key={status} value={status}>
@@ -206,6 +222,21 @@ export const TaskList: React.FC = () => {
 							value={filterState.sortBy}
 							onChange={handleSortChange}
 							label='Sort by'
+							MenuProps={{
+								PaperProps: {
+									sx: {
+										'& .MuiMenuItem-root.Mui-selected': {
+											backgroundColor: 'lightgray',
+											'&:hover': {
+												backgroundColor: 'lightblue',
+											},
+										},
+										'& .MuiMenuItem-root:hover': {
+											backgroundColor: 'lightblue',
+										},
+									},
+								},
+							}}
 						>
 							<MenuItem value='dueDate'>Due Date</MenuItem>
 							<MenuItem value='priority'>Priority</MenuItem>
@@ -218,6 +249,21 @@ export const TaskList: React.FC = () => {
 							value={filterState.sortOrder}
 							onChange={handleSortOrderChange}
 							label='Order'
+							MenuProps={{
+								PaperProps: {
+									sx: {
+										'& .MuiMenuItem-root.Mui-selected': {
+											backgroundColor: 'lightgray',
+											'&:hover': {
+												backgroundColor: 'lightblue',
+											},
+										},
+										'& .MuiMenuItem-root:hover': {
+											backgroundColor: 'lightblue',
+										},
+									},
+								},
+							}}
 						>
 							<MenuItem value='asc'>Ascending</MenuItem>
 							<MenuItem value='desc'>Descending</MenuItem>
