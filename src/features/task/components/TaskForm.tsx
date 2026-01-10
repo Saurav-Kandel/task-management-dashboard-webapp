@@ -47,8 +47,14 @@ export const getColorByPriority = (priority: TaskPriority): string => {
 	}
 };
 
-export const TaskForm: React.FC<TaskFormProps> = ({ onClose }) => {
+export const TaskForm: React.FC<TaskFormProps> = ({
+	onClose,
+	initialData,
+	taskId,
+}) => {
 	const addTask = useTaskStore((state) => state.addTask);
+	const updateTask = useTaskStore((state) => state.updateTask);
+	const isEditMode = !!initialData && !!taskId;
 
 	const {
 		register,
@@ -59,7 +65,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ onClose }) => {
 		watch,
 	} = useForm<TaskFormData>({
 		resolver: yupResolver(TaskCreateValidationSchema),
-		defaultValues: {
+		defaultValues: initialData || {
 			title: '',
 			description: '',
 			dueDate: getDefaultDueDate(DEFAULT_DUE_AFTER_DAYS),
@@ -71,8 +77,12 @@ export const TaskForm: React.FC<TaskFormProps> = ({ onClose }) => {
 	const priority = watch('priority');
 
 	const onSubmit = (data: TaskFormData) => {
-		addTask(data);
-		reset();
+		if (isEditMode && taskId) {
+			updateTask(taskId, data);
+		} else {
+			addTask(data);
+			reset();
+		}
 		onClose();
 	};
 
@@ -129,13 +139,17 @@ export const TaskForm: React.FC<TaskFormProps> = ({ onClose }) => {
 						<Box
 							sx={{
 								display: 'flex',
+								flexDirection: { xs: 'column', sm: 'row' },
 								gap: 1,
 								flexWrap: 'wrap',
 								mt: 1,
-								alignItems: 'center',
+								alignItems: { xs: 'stretch', sm: 'center' },
 							}}
 						>
-							<FormControl size='small' sx={{ minWidth: 150 }}>
+							<FormControl
+								size='small'
+								sx={{ minWidth: { xs: '100%', sm: 150 } }}
+							>
 								<InputLabel>Status</InputLabel>
 								<Controller
 									name='status'
@@ -158,7 +172,10 @@ export const TaskForm: React.FC<TaskFormProps> = ({ onClose }) => {
 									)}
 								/>
 							</FormControl>
-							<FormControl size='small' sx={{ minWidth: 150 }}>
+							<FormControl
+								size='small'
+								sx={{ minWidth: { xs: '100%', sm: 150 } }}
+							>
 								<InputLabel>Priority</InputLabel>
 								<Controller
 									name='priority'
@@ -208,10 +225,26 @@ export const TaskForm: React.FC<TaskFormProps> = ({ onClose }) => {
 												error: !!errors.dueDate,
 												helperText:
 													errors.dueDate?.message,
-												sx: { minWidth: 150 },
+												sx: {
+													minWidth: {
+														xs: '100%',
+														sm: 150,
+													},
+													width: {
+														xs: '100%',
+														sm: 'auto',
+													},
+												},
 											},
 										}}
-										minDate={dayjs()}
+										minDate={
+											initialData &&
+											dayjs(initialData.dueDate).isBefore(
+												dayjs(),
+											)
+												? undefined
+												: dayjs()
+										}
 									/>
 								)}
 							/>
@@ -219,9 +252,12 @@ export const TaskForm: React.FC<TaskFormProps> = ({ onClose }) => {
 							<Box
 								sx={{
 									display: 'flex',
-									gap: 2,
+									flexDirection: { xs: 'column', sm: 'row' },
+									gap: { xs: 1, sm: 2 },
 									justifyContent: 'flex-end',
 									marginLeft: 'auto',
+									marginTop: { xs: 2, sm: 0 },
+									width: { xs: '100%', sm: 'auto' },
 								}}
 							>
 								<Button
@@ -229,11 +265,16 @@ export const TaskForm: React.FC<TaskFormProps> = ({ onClose }) => {
 									variant='outlined'
 									color='error'
 									onClick={onClose}
+									sx={{ width: { xs: '100%', sm: 'auto' } }}
 								>
 									Cancel
 								</Button>
-								<Button type='submit' variant='contained'>
-									Save Task
+								<Button
+									type='submit'
+									variant='contained'
+									sx={{ width: { xs: '100%', sm: 'auto' } }}
+								>
+									{isEditMode ? 'Update Task' : 'Save Task'}
 								</Button>
 							</Box>
 						</Box>

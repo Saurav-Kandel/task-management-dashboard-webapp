@@ -49,7 +49,7 @@ const VirtualizedTaskItem: React.FC<{
 export const TaskList: React.FC = () => {
 	const tasks = useTaskStore((state) => state.tasks);
 
-	const isSmallScreen = useMediaQuery('(max-width: 374px)');
+	const isSmallScreen = useMediaQuery('(max-width: 425px)');
 	const itemHeight = isSmallScreen ? 185 : 160;
 
 	const [listHeight, setListHeight] = useState(600);
