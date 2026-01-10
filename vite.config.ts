@@ -30,8 +30,9 @@ export default defineConfig({
 		environment: 'jsdom',
 		globals: true,
 		setupFiles: './src/test/index.ts',
-		testTimeout: 20000,
+		testTimeout: 2000,
 		css: false,
+		include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
 		coverage: {
 			provider: 'v8',
 			reporter: ['text', 'html'],
