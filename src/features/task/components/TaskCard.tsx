@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import CloseIcon from '@mui/icons-material/Close';
+import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import {
 	Card,
@@ -15,8 +16,10 @@ import {
 	DialogContent,
 } from '@mui/material';
 
+import { ConfirmationDialog } from 'src/common/components/dialog/ConfirmationDialog';
 import { OverflowTooltip } from 'src/common/components/tooltip/OverflowTooltip';
 import type { TaskStatus, TaskCardProps } from 'src/features/task/domain/types';
+import { useTaskStore } from 'src/features/task/store/taskStore';
 import { formatDate, kebabToTitleCase } from 'src/utils/formatter';
 
 import { getColorByPriority, TaskForm } from './TaskForm';
@@ -28,9 +31,12 @@ const statusColors: Record<TaskStatus, 'default' | 'primary' | 'success'> = {
 };
 
 export const TaskCard = ({ task }: TaskCardProps) => {
+	const deleteTask = useTaskStore((state) => state.deleteTask);
+
 	const isSmallScreen = useMediaQuery('(max-width: 425px)');
 
 	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+	const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 	const isOverdue =
 		new Date(task.dueDate) < new Date() && task.status !== 'completed';
 
@@ -38,8 +44,17 @@ export const TaskCard = ({ task }: TaskCardProps) => {
 		setIsEditDialogOpen(true);
 	};
 
+	const handleDelete = () => {
+		deleteTask(task.id);
+		setIsDeleteDialogOpen(false);
+	};
+
 	const handleEditDialogClose = () => {
 		setIsEditDialogOpen(false);
+	};
+
+	const handleDeleteDialogClose = () => {
+		setIsDeleteDialogOpen(false);
 	};
 
 	return (
@@ -132,6 +147,14 @@ export const TaskCard = ({ task }: TaskCardProps) => {
 						>
 							<EditIcon fontSize='small' />
 						</IconButton>
+						<IconButton
+							size='small'
+							onClick={() => setIsDeleteDialogOpen(true)}
+							sx={{ mt: -1, mr: -1 }}
+							aria-label='delete task'
+						>
+							<DeleteIcon fontSize='small' color='error' />
+						</IconButton>
 					</Box>
 				</CardContent>
 			</Card>
@@ -173,6 +196,15 @@ export const TaskCard = ({ task }: TaskCardProps) => {
 					/>
 				</DialogContent>
 			</Dialog>
+
+			<ConfirmationDialog
+				modalOpen={isDeleteDialogOpen}
+				handleModalCLose={handleDeleteDialogClose}
+				handleYes={handleDelete}
+				handleNo={handleDeleteDialogClose}
+				title='Delete this Task ?'
+				modalContent='This action cannot be undone.'
+			/>
 		</>
 	);
 };

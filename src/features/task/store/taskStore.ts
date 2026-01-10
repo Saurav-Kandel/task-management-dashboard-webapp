@@ -65,4 +65,12 @@ export const useTaskStore = create<TaskStore>((set) => ({
 			return { tasks: updatedTasks };
 		});
 	},
+
+	deleteTask: (id: string) => {
+		set((state) => {
+			const updatedTasks = state.tasks.filter((task) => task.id !== id);
+			saveTasksToStorage(updatedTasks);
+			return { tasks: updatedTasks };
+		});
+	},
 }));
