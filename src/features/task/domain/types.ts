@@ -1,6 +1,7 @@
 export type TaskStatus = 'todo' | 'in-progress' | 'completed';
-
 export type TaskPriority = 'low' | 'medium' | 'high' | 'critical';
+export type SortOption = 'dueDate' | 'priority' | 'createdAt';
+export type SortOrder = 'asc' | 'desc';
 
 export interface Task {
 	id: string;
@@ -25,6 +26,17 @@ export interface TaskFormData {
 	dueDate: string;
 	status: TaskStatus;
 	priority: TaskPriority;
+}
+
+export interface FilterState {
+	statuses: TaskStatus[];
+	sortBy: SortOption;
+	sortOrder: SortOrder;
+	searchQuery: string;
+}
+
+export interface TaskCardProps {
+	task: Task;
 }
 
 export interface TaskFormProps {

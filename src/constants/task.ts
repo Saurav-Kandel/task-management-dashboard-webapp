@@ -17,4 +17,5 @@ export const DEFAULT_PRIORITY: TaskPriority = 'medium';
 
 export const STORAGE_KEYS = {
 	TASKS: 'task-management-tasks',
+	FILTER_STATE: 'task-management-filter-state',
 } as const;

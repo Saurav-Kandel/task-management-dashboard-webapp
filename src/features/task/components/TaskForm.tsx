@@ -25,16 +25,17 @@ import {
 import type {
 	TaskFormData,
 	TaskFormProps,
+	TaskPriority,
 } from 'src/features/task/domain/types';
 import { TaskCreateValidationSchema } from 'src/features/task/domain/validation';
 import { useTaskStore } from 'src/features/task/store/taskStore';
 import { kebabToTitleCase } from 'src/utils/formatter';
 import { getDefaultDueDate } from 'src/utils/task';
 
-const getPriorityBorderColor = (priority: string): string => {
+export const getColorByPriority = (priority: TaskPriority): string => {
 	switch (priority) {
 		case 'critical':
-			return '#8B0000';
+			return '#cf3638';
 		case 'high':
 			return '#f44336';
 		case 'medium':
@@ -46,7 +47,7 @@ const getPriorityBorderColor = (priority: string): string => {
 	}
 };
 
-export const TaskForm = ({ onClose }: TaskFormProps) => {
+export const TaskForm: React.FC<TaskFormProps> = ({ onClose }) => {
 	const addTask = useTaskStore((state) => state.addTask);
 
 	const {
@@ -79,7 +80,7 @@ export const TaskForm = ({ onClose }: TaskFormProps) => {
 		<Card
 			sx={{
 				mb: 2,
-				borderLeft: `4px solid ${getPriorityBorderColor(priority)}`,
+				borderLeft: `4px solid ${getColorByPriority(priority)}`,
 				boxShadow: 2,
 			}}
 		>
@@ -194,9 +195,10 @@ export const TaskForm = ({ onClose }: TaskFormProps) => {
 										onChange={(newValue: Dayjs | null) => {
 											field.onChange(
 												newValue
-													? newValue.format(
-															'YYYY-MM-DD',
-														)
+													? newValue
+															.startOf('day')
+															.toDate()
+															.toISOString()
 													: '',
 											);
 										}}
