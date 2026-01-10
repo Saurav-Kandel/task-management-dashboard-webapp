@@ -17,6 +17,8 @@ export interface Task {
 export interface TaskStore {
 	tasks: Task[];
 	addTask: (formData: TaskFormData) => void;
+	updateTask: (id: string, formData: TaskFormData) => void;
+	deleteTask: (id: string) => void;
 	loadTasks: () => void;
 }
 
@@ -41,4 +43,6 @@ export interface TaskCardProps {
 
 export interface TaskFormProps {
 	onClose: () => void;
+	initialData?: TaskFormData;
+	taskId?: string;
 }

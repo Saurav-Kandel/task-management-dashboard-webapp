@@ -2,7 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 
 import { Tooltip } from '@mui/material';
 
-import type { OverflowTooltipProps } from 'src/common/types/overflowTooltipTypes';
+import type { OverflowTooltipProps } from 'src/common/types/tooltipTypes';
 
 export const OverflowTooltip: React.FC<OverflowTooltipProps> = ({
 	text,

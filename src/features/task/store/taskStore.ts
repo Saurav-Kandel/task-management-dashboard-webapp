@@ -44,4 +44,33 @@ export const useTaskStore = create<TaskStore>((set) => ({
 			return { tasks: updatedTasks };
 		});
 	},
+
+	updateTask: (id: string, formData: TaskFormData) => {
+		set((state) => {
+			const updatedTasks = state.tasks.map((task) => {
+				if (task.id === id) {
+					return {
+						...task,
+						title: formData.title,
+						description: formData.description,
+						dueDate: formData.dueDate,
+						status: formData.status,
+						priority: formData.priority,
+						updatedAt: new Date().toISOString(),
+					};
+				}
+				return task;
+			});
+			saveTasksToStorage(updatedTasks);
+			return { tasks: updatedTasks };
+		});
+	},
+
+	deleteTask: (id: string) => {
+		set((state) => {
+			const updatedTasks = state.tasks.filter((task) => task.id !== id);
+			saveTasksToStorage(updatedTasks);
+			return { tasks: updatedTasks };
+		});
+	},
 }));
