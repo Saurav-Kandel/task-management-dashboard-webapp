@@ -1,0 +1,14 @@
+# Node artifact files
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Test files
+coverage
+
+# Ignore all HTML files:
+*.html
+
+.gitignore
+.prettierignore
