@@ -210,14 +210,15 @@ export const TaskForm: React.FC<TaskFormProps> = ({
 												: null
 										}
 										onChange={(newValue: Dayjs | null) => {
-											field.onChange(
-												newValue
-													? newValue
-															.startOf('day')
-															.toDate()
-															.toISOString()
-													: '',
-											);
+											if (!newValue) {
+												field.onChange('');
+												return;
+											}
+											const date = newValue
+												.startOf('day')
+												.toDate();
+											date.setHours(0, 0, 0, 0);
+											field.onChange(date.toISOString());
 										}}
 										slotProps={{
 											textField: {
