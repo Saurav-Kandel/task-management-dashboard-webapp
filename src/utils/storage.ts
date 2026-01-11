@@ -14,6 +14,10 @@ export const localStorage = {
 		try {
 			window.localStorage.setItem(key, JSON.stringify(value));
 		} catch (error) {
+			if (error instanceof Error && error.name === 'QuotaExceededError') {
+				alert('Storage quota exceeded');
+				return;
+			}
 			console.error('Failed to save to localStorage:', error);
 		}
 	},
@@ -39,6 +43,9 @@ export const sessionStorage = {
 		try {
 			window.sessionStorage.setItem(key, JSON.stringify(value));
 		} catch (error) {
+			if (error instanceof Error && error.name === 'QuotaExceededError') {
+				alert('Storage quota exceeded');
+			}
 			console.error('Failed to save to sessionStorage:', error);
 		}
 	},
