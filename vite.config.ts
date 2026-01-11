@@ -42,6 +42,7 @@ export default defineConfig({
 				'src/**/*.{test,spec}.{js,jsx,ts,tsx}',
 				'src/test/**',
 				'src/main.tsx',
+				'src/external-modules.d.ts',
 			],
 		},
 	},
