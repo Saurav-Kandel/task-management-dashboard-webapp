@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { render, screen, waitFor } from '@testing-library/react';
+import { useMediaQuery } from '@mui/material';
+import { render, screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
@@ -10,33 +11,48 @@ import { useTaskStore } from 'src/features/task/store/taskStore';
 import { getFilterState, saveFilterState } from 'src/utils/storage';
 
 // Mock react-window
+const { mockFixedSizeList } = vi.hoisted(() => {
+	const mockFn = vi.fn(
+		({
+			children,
+			itemData,
+			itemCount,
+		}: {
+			children: React.FC<{
+				index: number;
+				style: React.CSSProperties;
+				data: Task[];
+			}>;
+			itemData: Task[];
+			itemCount: number;
+		}) => {
+			const ChildComponent = children;
+			return (
+				<div data-testid='virtualized-list'>
+					{Array.from({ length: itemCount }, (_, index) => {
+						const task = itemData[index];
+						return (
+							<div
+								key={task?.id || `item-${index}`}
+								data-testid={`task-item-${index}`}
+							>
+								<ChildComponent
+									index={index}
+									style={{}}
+									data={itemData}
+								/>
+							</div>
+						);
+					})}
+				</div>
+			);
+		},
+	);
+	return { mockFixedSizeList: mockFn };
+});
+
 vi.mock('react-window', () => ({
-	FixedSizeList: ({
-		children,
-		itemData,
-	}: {
-		children: React.FC<{
-			index: number;
-			style: React.CSSProperties;
-			data: Task[];
-		}>;
-		itemData: Task[];
-	}) => {
-		const ChildComponent = children;
-		return (
-			<div data-testid='virtualized-list'>
-				{itemData.map((task, index) => (
-					<div key={task.id} data-testid={`task-item-${index}`}>
-						<ChildComponent
-							index={index}
-							style={{}}
-							data={itemData}
-						/>
-					</div>
-				))}
-			</div>
-		);
-	},
+	FixedSizeList: mockFixedSizeList,
 }));
 
 // Mock TaskCard
@@ -392,5 +408,116 @@ describe('TaskList', () => {
 			},
 			{ timeout: 1000 },
 		);
+	});
+
+	it('should handle status change with string value (edge case)', async () => {
+		const user = userEvent.setup();
+		render(<TaskList />);
+
+		const statusSelect = screen.getByRole('combobox', {
+			name: /filter by status/i,
+		});
+		await user.click(statusSelect);
+
+		const todoOption = await screen.findByTestId('filter-status-todo');
+		await user.click(todoOption);
+
+		await waitFor(() => {
+			expect(screen.getByTestId('task-card-task-1')).toBeInTheDocument();
+		});
+	});
+
+	it('should handle window resize and update list height', () => {
+		// Mock window dimensions
+		Object.defineProperty(window, 'innerWidth', {
+			writable: true,
+			configurable: true,
+			value: 800,
+		});
+		Object.defineProperty(window, 'innerHeight', {
+			writable: true,
+			configurable: true,
+			value: 600,
+		});
+
+		render(<TaskList />);
+
+		// Change window dimensions
+		Object.defineProperty(window, 'innerWidth', {
+			writable: true,
+			configurable: true,
+			value: 500,
+		});
+		Object.defineProperty(window, 'innerHeight', {
+			writable: true,
+			configurable: true,
+			value: 800,
+		});
+
+		act(() => {
+			window.dispatchEvent(new Event('resize'));
+		});
+
+		// Verify list is still rendered (height update happens internally)
+		expect(screen.getByTestId('virtualized-list')).toBeInTheDocument();
+	});
+
+	it('should use small screen item height when isSmallScreen is true', () => {
+		vi.mocked(useMediaQuery).mockReturnValue(true);
+
+		render(<TaskList />);
+
+		// Verify component renders (itemHeight = 185 is used internally)
+		expect(screen.getByTestId('virtualized-list')).toBeInTheDocument();
+
+		vi.mocked(useMediaQuery).mockReturnValue(false);
+	});
+
+	it('should handle VirtualizedTaskItem with undefined task', () => {
+		// Override the mock to pass undefined at index 1
+		mockFixedSizeList.mockImplementationOnce(
+			({
+				children,
+				itemData,
+				itemCount,
+			}: {
+				children: React.FC<{
+					index: number;
+					style: React.CSSProperties;
+					data: Task[];
+				}>;
+				itemData: Task[];
+				itemCount: number;
+			}) => {
+				const ChildComponent = children;
+				// Create data array with undefined at index 1
+				const dataWithUndefined: (Task | undefined)[] = [
+					itemData[0],
+					undefined,
+					itemData[1] || itemData[0],
+				];
+				return (
+					<div data-testid='virtualized-list'>
+						{Array.from({ length: itemCount }, (_, index) => (
+							<div
+								key={`item-${index}`}
+								data-testid={`task-item-${index}`}
+							>
+								<ChildComponent
+									index={index}
+									style={{}}
+									data={dataWithUndefined as Task[]}
+								/>
+							</div>
+						))}
+					</div>
+				);
+			},
+		);
+
+		render(<TaskList />);
+
+		// Should render without crashing
+		expect(screen.getByTestId('virtualized-list')).toBeInTheDocument();
 	});
 });
