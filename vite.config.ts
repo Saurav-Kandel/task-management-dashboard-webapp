@@ -32,11 +32,17 @@ export default defineConfig({
 		setupFiles: './src/test/index.ts',
 		testTimeout: 2000,
 		css: false,
-		include: ['src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+		include: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
 		coverage: {
 			provider: 'v8',
 			reporter: ['text', 'html'],
 			reportsDirectory: './coverage',
+			include: ['src/**/*.{js,jsx,ts,tsx}'],
+			exclude: [
+				'src/**/*.{test,spec}.{js,jsx,ts,tsx}',
+				'src/test/**',
+				'src/main.tsx',
+			],
 		},
 	},
 });

@@ -259,6 +259,33 @@ describe('sessionStorage', () => {
 			expect(stored).toBe(JSON.stringify(data));
 		});
 
+		it('should handle error gracefully when storage quota exceeded', () => {
+			const alertSpy = vi
+				.spyOn(window, 'alert')
+				.mockImplementation(() => {});
+			const consoleErrorSpy = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+
+			// Mock setItem to throw quota exceeded error
+			mockStorage.setItem = vi.fn(() => {
+				const error = new Error('QuotaExceededError');
+				error.name = 'QuotaExceededError';
+				throw error;
+			});
+
+			sessionStorage.set('test', { data: 'test' });
+
+			expect(alertSpy).toHaveBeenCalledWith('Storage quota exceeded');
+			expect(consoleErrorSpy).toHaveBeenCalledWith(
+				'Failed to save to sessionStorage:',
+				expect.any(Error),
+			);
+
+			alertSpy.mockRestore();
+			consoleErrorSpy.mockRestore();
+		});
+
 		it('should handle error gracefully', () => {
 			const consoleErrorSpy = vi
 				.spyOn(console, 'error')
