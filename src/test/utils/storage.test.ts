@@ -133,8 +133,8 @@ describe('localStorage', () => {
 		});
 
 		it('should handle error gracefully when storage quota exceeded', () => {
-			const consoleErrorSpy = vi
-				.spyOn(console, 'error')
+			const alertSpy = vi
+				.spyOn(window, 'alert')
 				.mockImplementation(() => {});
 
 			// Mock setItem to throw quota exceeded error
@@ -142,6 +142,23 @@ describe('localStorage', () => {
 				const error = new Error('QuotaExceededError');
 				error.name = 'QuotaExceededError';
 				throw error;
+			});
+
+			localStorage.set('test', { data: 'test' });
+
+			expect(alertSpy).toHaveBeenCalledWith('Storage quota exceeded');
+
+			alertSpy.mockRestore();
+		});
+
+		it('should log to console.error for non-quota errors', () => {
+			const consoleErrorSpy = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+
+			// Mock setItem to throw a different error
+			mockStorage.setItem = vi.fn(() => {
+				throw new Error('Some other error');
 			});
 
 			localStorage.set('test', { data: 'test' });

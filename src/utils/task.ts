@@ -42,15 +42,15 @@ export const sortTasks = (
 			};
 			return sorted.sort(
 				(a, b) =>
-					(priorityOrder[b.priority] - priorityOrder[a.priority]) *
+					(priorityOrder[a.priority] - priorityOrder[b.priority]) *
 					multiplier,
 			);
 		}
 		case 'createdAt':
 			return sorted.sort(
 				(a, b) =>
-					(new Date(b.createdAt).getTime() -
-						new Date(a.createdAt).getTime()) *
+					(new Date(a.createdAt).getTime() -
+						new Date(b.createdAt).getTime()) *
 					multiplier,
 			);
 		default:
