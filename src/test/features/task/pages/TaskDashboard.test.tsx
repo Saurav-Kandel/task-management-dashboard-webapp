@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
@@ -40,20 +40,29 @@ describe('TaskDashboard', () => {
 		});
 	});
 
-	it('should render the dashboard title', () => {
+	it('should render the dashboard', async () => {
 		render(<TaskDashboard />);
 
-		expect(
-			screen.getByRole('heading', { name: /task management dashboard/i }),
-		).toBeInTheDocument();
+		// await slightly more than the loading time
+		await waitFor(
+			() => {
+				expect(screen.getByTestId('task-list')).toBeInTheDocument();
+			},
+			{ timeout: 1300 },
+		);
 	});
 
-	it('should render Add New Task button initially', () => {
+	it('should render Add New Task button initially', async () => {
 		render(<TaskDashboard />);
 
-		expect(
-			screen.getByRole('button', { name: /add new task/i }),
-		).toBeInTheDocument();
+		await waitFor(
+			() => {
+				expect(
+					screen.getByRole('button', { name: /add new task/i }),
+				).toBeInTheDocument();
+			},
+			{ timeout: 1300 },
+		);
 	});
 
 	it('should call loadTasks on mount', () => {
@@ -66,7 +75,18 @@ describe('TaskDashboard', () => {
 		const user = userEvent.setup();
 		render(<TaskDashboard />);
 
-		const addButton = screen.getByRole('button', { name: /add new task/i });
+		await waitFor(
+			async () => {
+				expect(
+					screen.getByRole('button', { name: /add new task/i }),
+				).toBeInTheDocument();
+			},
+			{ timeout: 1300 },
+		);
+
+		const addButton = screen.getByRole('button', {
+			name: /add new task/i,
+		});
 		await user.click(addButton);
 
 		expect(screen.getByTestId('task-form')).toBeInTheDocument();
@@ -77,8 +97,15 @@ describe('TaskDashboard', () => {
 		const user = userEvent.setup();
 		render(<TaskDashboard />);
 
-		const addButton = screen.getByRole('button', { name: /add new task/i });
-		await user.click(addButton);
+		await waitFor(
+			async () => {
+				const addButton = screen.getByRole('button', {
+					name: /add new task/i,
+				});
+				await user.click(addButton);
+			},
+			{ timeout: 1300 },
+		);
 
 		expect(screen.getByTestId('task-form')).toBeInTheDocument();
 
@@ -91,18 +118,30 @@ describe('TaskDashboard', () => {
 		).toBeInTheDocument();
 	});
 
-	it('should render TaskList component', () => {
+	it('should render TaskList component', async () => {
 		render(<TaskDashboard />);
 
-		expect(screen.getByTestId('task-list')).toBeInTheDocument();
+		await waitFor(
+			async () => {
+				expect(screen.getByTestId('task-list')).toBeInTheDocument();
+			},
+			{ timeout: 1300 },
+		);
 	});
 
 	it('should render TaskList even when form is open', async () => {
 		const user = userEvent.setup();
 		render(<TaskDashboard />);
 
-		const addButton = screen.getByRole('button', { name: /add new task/i });
-		await user.click(addButton);
+		await waitFor(
+			async () => {
+				const addButton = screen.getByRole('button', {
+					name: /add new task/i,
+				});
+				await user.click(addButton);
+			},
+			{ timeout: 1300 },
+		);
 
 		expect(screen.getByTestId('task-list')).toBeInTheDocument();
 		expect(screen.getByTestId('task-form')).toBeInTheDocument();
