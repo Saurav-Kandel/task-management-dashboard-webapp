@@ -1,4 +1,10 @@
-import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import React, {
+	useMemo,
+	useState,
+	useEffect,
+	useCallback,
+	useRef,
+} from 'react';
 import { FixedSizeList as List } from 'react-window';
 
 import {
@@ -50,6 +56,7 @@ const VirtualizedTaskItem: React.FC<{
 export const TaskList: React.FC = () => {
 	const tasks = useTaskStore((state) => state.tasks);
 	const theme = useTheme();
+	const containerRef = useRef<HTMLDivElement>(null);
 
 	const isSmallScreen = useMediaQuery('(max-width: 425px)');
 	const itemHeight = isSmallScreen ? 185 : 160;
@@ -140,17 +147,49 @@ export const TaskList: React.FC = () => {
 
 	useEffect(() => {
 		const updateHeight = () => {
-			const offset = window.innerWidth < 600 ? 300 : 280;
-			setListHeight(window.innerHeight - offset);
+			if (containerRef.current) {
+				const containerHeight = containerRef.current.clientHeight;
+				// Fetch the filter/search Paper component
+				const paperElement = containerRef.current.querySelector(
+					'[class*="MuiPaper"]',
+				) as HTMLElement;
+				const filterBarHeight = paperElement?.offsetHeight || 0;
+				// Calculate the available height: container - filter bar - margins
+				const margins = isSmallScreen ? 24 : 32;
+				const calculatedHeight = Math.max(
+					containerHeight - filterBarHeight - margins,
+					200,
+				);
+				setListHeight(calculatedHeight);
+			} else {
+				// Fallback to window-based calculation
+				const offset = window.innerWidth < 600 ? 300 : 280;
+				setListHeight(window.innerHeight - offset);
+			}
 		};
 
 		updateHeight();
 		window.addEventListener('resize', updateHeight);
-		return () => window.removeEventListener('resize', updateHeight);
-	}, []);
+		const resizeObserver = new ResizeObserver(updateHeight);
+		if (containerRef.current) {
+			resizeObserver.observe(containerRef.current);
+		}
+		return () => {
+			window.removeEventListener('resize', updateHeight);
+			resizeObserver.disconnect();
+		};
+	}, [isSmallScreen]);
 
 	return (
-		<Box>
+		<Box
+			ref={containerRef}
+			sx={{
+				display: 'flex',
+				flexDirection: 'column',
+				flex: 1,
+				minHeight: 0,
+			}}
+		>
 			<Paper
 				sx={{
 					p: { xs: 1.5, sm: 2, md: 3 },
@@ -363,6 +402,8 @@ export const TaskList: React.FC = () => {
 				<Box
 					sx={{
 						width: '100%',
+						flex: 1,
+						minHeight: 0,
 						'& > div': {
 							width: '100% !important',
 						},

@@ -45,7 +45,9 @@ export const TaskDashboard: React.FC = () => {
 	return (
 		<Box
 			sx={{
-				minHeight: 'calc(100vh - 64px)',
+				height: '100%',
+				display: 'flex',
+				flexDirection: 'column',
 				background:
 					'linear-gradient(135deg, rgba(99, 102, 241, 0.03) 0%, rgba(168, 85, 247, 0.03) 100%)',
 			}}
@@ -55,6 +57,10 @@ export const TaskDashboard: React.FC = () => {
 				sx={{
 					py: { xs: 2, sm: 3, md: 4 },
 					px: { xs: 1, sm: 2 },
+					display: 'flex',
+					flexDirection: 'column',
+					flex: 1,
+					minHeight: 0,
 				}}
 			>
 				<Box
@@ -63,6 +69,7 @@ export const TaskDashboard: React.FC = () => {
 						justifyContent: 'flex-end',
 						alignItems: 'center',
 						mb: { xs: 1.5, sm: 2 },
+						flexShrink: 0,
 					}}
 				>
 					{!showTaskCreationForm && (
@@ -94,10 +101,23 @@ export const TaskDashboard: React.FC = () => {
 				</Box>
 
 				{showTaskCreationForm && (
-					<TaskForm onClose={() => setShowTaskCreationForm(false)} />
+					<Box sx={{ flexShrink: 0, mb: { xs: 1.5, sm: 2 } }}>
+						<TaskForm
+							onClose={() => setShowTaskCreationForm(false)}
+						/>
+					</Box>
 				)}
 
-				<TaskList />
+				<Box
+					sx={{
+						flex: 1,
+						minHeight: 0,
+						display: 'flex',
+						flexDirection: 'column',
+					}}
+				>
+					<TaskList />
+				</Box>
 			</Container>
 		</Box>
 	);
