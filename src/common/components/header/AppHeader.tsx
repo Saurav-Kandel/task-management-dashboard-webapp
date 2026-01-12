@@ -12,6 +12,7 @@ import {
 	useTheme,
 } from '@mui/material';
 
+import { useSnackbarStore } from 'src/common/store/snackbarStore';
 import { useThemeStore } from 'src/common/store/themeStore';
 import { STORAGE_KEYS } from 'src/constants/task';
 import { sessionStorage } from 'src/utils/storage';
@@ -21,6 +22,7 @@ export const AppHeader: React.FC = () => {
 	const theme = useTheme();
 	const mode = useThemeStore((state) => state.mode);
 	const toggleTheme = useThemeStore((state) => state.toggleTheme);
+	const showSnackbar = useSnackbarStore((state) => state.showSnackbar);
 
 	const [userName, setUserName] = useState<string | null>(null);
 
@@ -85,7 +87,14 @@ export const AppHeader: React.FC = () => {
 					)}
 					<IconButton
 						color='inherit'
-						onClick={toggleTheme}
+						onClick={() => {
+							toggleTheme();
+							const newMode = mode === 'light' ? 'dark' : 'light';
+							showSnackbar(
+								`Switched to ${newMode} theme`,
+								'success',
+							);
+						}}
 						aria-label='toggle theme'
 						data-testid='theme-toggle-button'
 						sx={{

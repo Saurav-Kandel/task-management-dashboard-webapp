@@ -15,6 +15,7 @@ import {
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs, { type Dayjs } from 'dayjs';
 
+import { useSnackbarStore } from 'src/common/store/snackbarStore';
 import {
 	DEFAULT_DUE_AFTER_DAYS,
 	DEFAULT_PRIORITY,
@@ -54,6 +55,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
 }) => {
 	const addTask = useTaskStore((state) => state.addTask);
 	const updateTask = useTaskStore((state) => state.updateTask);
+	const showSnackbar = useSnackbarStore((state) => state.showSnackbar);
 	const isEditMode = !!initialData && !!taskId;
 
 	const {
@@ -79,9 +81,11 @@ export const TaskForm: React.FC<TaskFormProps> = ({
 	const onSubmit = (data: TaskFormData) => {
 		if (isEditMode && taskId) {
 			updateTask(taskId, data);
+			showSnackbar('Task updated successfully!', 'success');
 		} else {
 			addTask(data);
 			reset();
+			showSnackbar('Task created successfully!', 'success');
 		}
 		onClose();
 	};

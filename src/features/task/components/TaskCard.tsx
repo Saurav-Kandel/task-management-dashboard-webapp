@@ -18,6 +18,7 @@ import {
 
 import { ConfirmationDialog } from 'src/common/components/dialog/ConfirmationDialog';
 import { OverflowTooltip } from 'src/common/components/tooltip/OverflowTooltip';
+import { useSnackbarStore } from 'src/common/store/snackbarStore';
 import type { TaskStatus, TaskCardProps } from 'src/features/task/domain/types';
 import { useTaskStore } from 'src/features/task/store/taskStore';
 import { formatDate, kebabToTitleCase } from 'src/utils/formatter';
@@ -32,6 +33,7 @@ const statusColors: Record<TaskStatus, 'default' | 'primary' | 'success'> = {
 
 export const TaskCard = ({ task }: TaskCardProps) => {
 	const deleteTask = useTaskStore((state) => state.deleteTask);
+	const showSnackbar = useSnackbarStore((state) => state.showSnackbar);
 
 	const isSmallScreen = useMediaQuery('(max-width: 425px)');
 
@@ -48,6 +50,7 @@ export const TaskCard = ({ task }: TaskCardProps) => {
 	const handleDelete = () => {
 		deleteTask(task.id);
 		setIsDeleteDialogOpen(false);
+		showSnackbar('Task deleted successfully!', 'success');
 	};
 
 	const handleEditDialogClose = () => {

@@ -5,6 +5,7 @@ import { ThemeProvider, createTheme, CssBaseline } from '@mui/material';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 
+import { AppSnackbar } from 'src/common/components/snackbar/AppSnackbar';
 import { useThemeStore } from 'src/common/store/themeStore';
 
 import { router } from './router';
@@ -27,6 +28,7 @@ const App: React.FC = () => {
 			<CssBaseline />
 			<LocalizationProvider dateAdapter={AdapterDayjs}>
 				<RouterProvider router={router} />
+				<AppSnackbar />
 			</LocalizationProvider>
 		</ThemeProvider>
 	);
