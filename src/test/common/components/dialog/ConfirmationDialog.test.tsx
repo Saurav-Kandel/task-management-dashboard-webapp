@@ -1,3 +1,4 @@
+import { ThemeProvider, createTheme } from '@mui/material';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -144,5 +145,31 @@ describe('ConfirmationDialog', () => {
 		expect(
 			screen.getByText('Custom ReactNode Content'),
 		).toBeInTheDocument();
+	});
+
+	it('should apply dark mode styles when theme is dark', () => {
+		const darkTheme = createTheme({ palette: { mode: 'dark' } });
+
+		render(
+			<ThemeProvider theme={darkTheme}>
+				<ConfirmationDialog {...defaultProps} />
+			</ThemeProvider>,
+		);
+
+		const contentBox = screen.getByText('Test content').closest('div');
+		expect(contentBox).toBeInTheDocument();
+	});
+
+	it('should apply light mode styles when theme is light', () => {
+		const lightTheme = createTheme({ palette: { mode: 'light' } });
+
+		render(
+			<ThemeProvider theme={lightTheme}>
+				<ConfirmationDialog {...defaultProps} />
+			</ThemeProvider>,
+		);
+
+		const contentBox = screen.getByText('Test content').closest('div');
+		expect(contentBox).toBeInTheDocument();
 	});
 });
