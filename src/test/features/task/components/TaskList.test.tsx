@@ -82,6 +82,13 @@ vi.mock('@mui/material', async () => {
 	};
 });
 
+// Mock ResizeObserver
+global.ResizeObserver = class ResizeObserver {
+	observe = vi.fn();
+	unobserve = vi.fn();
+	disconnect = vi.fn();
+} as unknown as typeof ResizeObserver;
+
 describe('TaskList', () => {
 	const mockTasks: Task[] = [
 		{
