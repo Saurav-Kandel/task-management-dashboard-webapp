@@ -1,7 +1,10 @@
 import * as yup from 'yup';
 
-const today = new Date();
-today.setHours(0, 0, 0, 0);
+const getTodayLocal = (): Date => {
+	const today = new Date();
+	today.setHours(0, 0, 0, 0);
+	return today;
+};
 
 export const TaskCreateValidationSchema = yup.object({
 	title: yup.string().required('Title is required').trim(),
@@ -13,7 +16,7 @@ export const TaskCreateValidationSchema = yup.object({
 			if (!value) return false;
 			const selectedDate = new Date(value);
 			selectedDate.setHours(0, 0, 0, 0);
-			return selectedDate >= today;
+			return selectedDate >= getTodayLocal();
 		}),
 	status: yup
 		.string()

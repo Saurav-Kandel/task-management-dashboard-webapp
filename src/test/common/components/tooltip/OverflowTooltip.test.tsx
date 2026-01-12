@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 import { OverflowTooltip } from 'src/common/components/tooltip/OverflowTooltip';
@@ -137,13 +137,15 @@ describe('OverflowTooltip', () => {
 			},
 		});
 
-		render(
+		const { rerender } = render(
 			<OverflowTooltip text='Tooltip text'>
 				<div>Test content</div>
 			</OverflowTooltip>,
 		);
 
-		vi.advanceTimersByTime(1);
+		act(() => {
+			vi.advanceTimersByTime(1);
+		});
 
 		// Initially not overflowing
 		const child = screen.getByText('Test content');
@@ -154,12 +156,19 @@ describe('OverflowTooltip', () => {
 		mockElement.clientWidth = 100;
 
 		// Trigger resize event
-		window.dispatchEvent(new Event('resize'));
+		act(() => {
+			window.dispatchEvent(new Event('resize'));
+			vi.advanceTimersByTime(1);
+		});
 
-		vi.advanceTimersByTime(1);
+		// After resize, component should still be in document
+		rerender(
+			<OverflowTooltip text='Tooltip text'>
+				<div>Test content</div>
+			</OverflowTooltip>,
+		);
 
-		// After resize, should detect overflow
-		expect(child).toBeInTheDocument();
+		expect(screen.getByText('Test content')).toBeInTheDocument();
 	});
 
 	it('should cleanup event listeners on unmount', () => {

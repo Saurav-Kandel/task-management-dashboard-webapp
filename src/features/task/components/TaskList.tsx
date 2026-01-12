@@ -167,8 +167,12 @@ export const TaskList: React.FC = () => {
 						sx={{ flex: { md: 2 } }}
 					/>
 					<FormControl sx={{ minWidth: { xs: '100%', md: 200 } }}>
-						<InputLabel>Filter by Status</InputLabel>
+						<InputLabel id='filter-status-label'>
+							Filter by Status
+						</InputLabel>
 						<Select
+							labelId='filter-status-label'
+							data-testid='filter-status-select'
 							multiple
 							value={filterState.statuses}
 							onChange={handleStatusChange}
@@ -210,15 +214,21 @@ export const TaskList: React.FC = () => {
 							}}
 						>
 							{TASK_STATUSES.map((status) => (
-								<MenuItem key={status} value={status}>
+								<MenuItem
+									key={status}
+									value={status}
+									data-testid={`filter-status-${status}`}
+								>
 									{kebabToTitleCase(status)}
 								</MenuItem>
 							))}
 						</Select>
 					</FormControl>
 					<FormControl sx={{ minWidth: { xs: '100%', md: 200 } }}>
-						<InputLabel>Sort by</InputLabel>
+						<InputLabel id='sort-by-label'>Sort by</InputLabel>
 						<Select
+							labelId='sort-by-label'
+							data-testid='sort-by-select'
 							value={filterState.sortBy}
 							onChange={handleSortChange}
 							label='Sort by'
@@ -238,14 +248,31 @@ export const TaskList: React.FC = () => {
 								},
 							}}
 						>
-							<MenuItem value='dueDate'>Due Date</MenuItem>
-							<MenuItem value='priority'>Priority</MenuItem>
-							<MenuItem value='createdAt'>Creation Date</MenuItem>
+							<MenuItem
+								value='dueDate'
+								data-testid='sort-by-dueDate'
+							>
+								Due Date
+							</MenuItem>
+							<MenuItem
+								value='priority'
+								data-testid='sort-by-priority'
+							>
+								Priority
+							</MenuItem>
+							<MenuItem
+								value='createdAt'
+								data-testid='sort-by-createdAt'
+							>
+								Creation Date
+							</MenuItem>
 						</Select>
 					</FormControl>
 					<FormControl sx={{ minWidth: { xs: '100%', md: 150 } }}>
-						<InputLabel>Order</InputLabel>
+						<InputLabel id='sort-order-label'>Order</InputLabel>
 						<Select
+							labelId='sort-order-label'
+							data-testid='sort-order-select'
 							value={filterState.sortOrder}
 							onChange={handleSortOrderChange}
 							label='Order'
@@ -265,8 +292,15 @@ export const TaskList: React.FC = () => {
 								},
 							}}
 						>
-							<MenuItem value='asc'>Ascending</MenuItem>
-							<MenuItem value='desc'>Descending</MenuItem>
+							<MenuItem value='asc' data-testid='sort-order-asc'>
+								Ascending
+							</MenuItem>
+							<MenuItem
+								value='desc'
+								data-testid='sort-order-desc'
+							>
+								Descending
+							</MenuItem>
 						</Select>
 					</FormControl>
 				</Box>

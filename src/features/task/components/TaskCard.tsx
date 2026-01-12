@@ -38,7 +38,8 @@ export const TaskCard = ({ task }: TaskCardProps) => {
 	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 	const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 	const isOverdue =
-		new Date(task.dueDate) < new Date() && task.status !== 'completed';
+		new Date(task.dueDate) < new Date(new Date().setHours(0, 0, 0, 0)) &&
+		task.status !== 'completed';
 
 	const handleEdit = () => {
 		setIsEditDialogOpen(true);

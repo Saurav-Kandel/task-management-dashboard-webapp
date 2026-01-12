@@ -150,13 +150,16 @@ export const TaskForm: React.FC<TaskFormProps> = ({
 								size='small'
 								sx={{ minWidth: { xs: '100%', sm: 150 } }}
 							>
-								<InputLabel>Status</InputLabel>
+								<InputLabel id='status-label'>
+									Status
+								</InputLabel>
 								<Controller
 									name='status'
 									control={control}
 									render={({ field }) => (
 										<Select
 											{...field}
+											labelId='status-label'
 											label='Status'
 											error={!!errors.status}
 										>
@@ -176,13 +179,16 @@ export const TaskForm: React.FC<TaskFormProps> = ({
 								size='small'
 								sx={{ minWidth: { xs: '100%', sm: 150 } }}
 							>
-								<InputLabel>Priority</InputLabel>
+								<InputLabel id='priority-label'>
+									Priority
+								</InputLabel>
 								<Controller
 									name='priority'
 									control={control}
 									render={({ field }) => (
 										<Select
 											{...field}
+											labelId='priority-label'
 											label='Priority'
 											error={!!errors.priority}
 										>
@@ -210,14 +216,15 @@ export const TaskForm: React.FC<TaskFormProps> = ({
 												: null
 										}
 										onChange={(newValue: Dayjs | null) => {
-											field.onChange(
-												newValue
-													? newValue
-															.startOf('day')
-															.toDate()
-															.toISOString()
-													: '',
-											);
+											if (!newValue) {
+												field.onChange('');
+												return;
+											}
+											const date = newValue
+												.startOf('day')
+												.toDate();
+											date.setHours(0, 0, 0, 0);
+											field.onChange(date.toISOString());
 										}}
 										slotProps={{
 											textField: {

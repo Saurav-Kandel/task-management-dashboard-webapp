@@ -34,8 +34,9 @@ export const OverflowTooltip: React.FC<OverflowTooltipProps> = ({
 		ref: (node: HTMLElement | null) => {
 			elementRef.current = node;
 			// Preserve original ref if it exists
-			const originalRef = (children as { ref?: React.Ref<HTMLElement> })
-				.ref;
+			const originalRef = (
+				children.props as { ref?: React.Ref<HTMLElement> }
+			)?.ref;
 			if (typeof originalRef === 'function') {
 				originalRef(node);
 			} else if (originalRef) {
