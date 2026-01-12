@@ -14,6 +14,7 @@ import {
 	Typography,
 	Paper,
 	useMediaQuery,
+	useTheme,
 } from '@mui/material';
 
 import { TASK_STATUSES } from 'src/constants/task';
@@ -48,6 +49,7 @@ const VirtualizedTaskItem: React.FC<{
 
 export const TaskList: React.FC = () => {
 	const tasks = useTaskStore((state) => state.tasks);
+	const theme = useTheme();
 
 	const isSmallScreen = useMediaQuery('(max-width: 425px)');
 	const itemHeight = isSmallScreen ? 185 : 160;
@@ -138,7 +140,7 @@ export const TaskList: React.FC = () => {
 
 	useEffect(() => {
 		const updateHeight = () => {
-			const offset = window.innerWidth < 600 ? 300 : 260;
+			const offset = window.innerWidth < 600 ? 300 : 280;
 			setListHeight(window.innerHeight - offset);
 		};
 
@@ -149,13 +151,25 @@ export const TaskList: React.FC = () => {
 
 	return (
 		<Box>
-			<Paper sx={{ p: 2, mb: 3 }}>
+			<Paper
+				sx={{
+					p: { xs: 1.5, sm: 2, md: 3 },
+					mb: { xs: 2, sm: 2.5, md: 3 },
+					borderRadius: 3,
+					boxShadow: '0 2px 12px rgba(0, 0, 0, 0.08)',
+					background:
+						theme.palette.mode === 'dark'
+							? `linear-gradient(135deg, ${theme.palette.background.paper} 0%, ${theme.palette.background.paper} 100%)`
+							: 'linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.95) 100%)',
+					backdropFilter: 'blur(10px)',
+				}}
+			>
 				<Box
 					sx={{
 						display: 'flex',
 						flexDirection: { xs: 'column', md: 'row' },
-						gap: 2,
-						mb: 2,
+						gap: { xs: 1.5, sm: 2 },
+						mb: { xs: 1.5, sm: 2 },
 					}}
 				>
 					<TextField
@@ -164,7 +178,16 @@ export const TaskList: React.FC = () => {
 						value={searchQuery}
 						onChange={handleSearchInputChange}
 						placeholder='Search by title or description...'
-						sx={{ flex: { md: 2 } }}
+						sx={{
+							flex: { md: 2 },
+							'& .MuiOutlinedInput-root': {
+								borderRadius: 2,
+								transition: 'all 0.3s ease',
+								'&:hover': {
+									transform: 'translateY(-2px)',
+								},
+							},
+						}}
 					/>
 					<FormControl sx={{ minWidth: { xs: '100%', md: 200 } }}>
 						<InputLabel id='filter-status-label'>
@@ -310,17 +333,26 @@ export const TaskList: React.FC = () => {
 				<Box
 					sx={{
 						textAlign: 'center',
-						py: 8,
-						px: 2,
+						py: { xs: 4, sm: 6, md: 8 },
+						px: { xs: 1, sm: 2 },
+						borderRadius: 3,
+						background:
+							theme.palette.mode === 'dark'
+								? `linear-gradient(135deg, ${theme.palette.background.default} 0%, ${theme.palette.background.default} 100%)`
+								: 'linear-gradient(135deg, rgba(99, 102, 241, 0.05) 0%, rgba(168, 85, 247, 0.05) 100%)',
 					}}
 				>
-					<Typography variant='h6' color='text.secondary'>
+					<Typography
+						variant='h6'
+						color='text.secondary'
+						sx={{ fontWeight: 600, mb: 1 }}
+					>
 						No tasks found
 					</Typography>
 					<Typography
 						variant='body2'
 						color='text.secondary'
-						sx={{ mt: 1 }}
+						sx={{ mt: 1, fontSize: '0.95rem' }}
 					>
 						{tasks.length === 0
 							? 'Create your first task to get started!'

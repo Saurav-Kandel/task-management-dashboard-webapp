@@ -30,39 +30,75 @@ export const TaskDashboard: React.FC = () => {
 
 	if (isLoading) {
 		return (
-			<Container maxWidth='lg' sx={{ py: 10 }}>
+			<Container
+				maxWidth='lg'
+				sx={{
+					py: { xs: 2, sm: 4, md: 10 },
+					px: { xs: 1, sm: 2 },
+				}}
+			>
 				<FullPageLoadingIndicator loadingMessage='Loading tasks...' />
 			</Container>
 		);
 	}
 
 	return (
-		<Container maxWidth='lg' sx={{ py: 4 }}>
-			<Box
+		<Box
+			sx={{
+				minHeight: 'calc(100vh - 64px)',
+				background:
+					'linear-gradient(135deg, rgba(99, 102, 241, 0.03) 0%, rgba(168, 85, 247, 0.03) 100%)',
+			}}
+		>
+			<Container
+				maxWidth='lg'
 				sx={{
-					display: 'flex',
-					justifyContent: 'flex-end',
-					alignItems: 'center',
-					mb: 2,
+					py: { xs: 2, sm: 3, md: 4 },
+					px: { xs: 1, sm: 2 },
 				}}
 			>
-				{!showTaskCreationForm && (
-					<Button
-						variant='contained'
-						startIcon={<AddIcon />}
-						onClick={() => setShowTaskCreationForm(true)}
-						sx={{ minWidth: { xs: '100%', sm: 'auto' } }}
-					>
-						{'Add New Task'}
-					</Button>
+				<Box
+					sx={{
+						display: 'flex',
+						justifyContent: 'flex-end',
+						alignItems: 'center',
+						mb: { xs: 1.5, sm: 2 },
+					}}
+				>
+					{!showTaskCreationForm && (
+						<Button
+							variant='contained'
+							startIcon={<AddIcon />}
+							onClick={() => setShowTaskCreationForm(true)}
+							sx={{
+								minWidth: { xs: '100%', sm: 'auto' },
+								borderRadius: 2,
+								fontWeight: 600,
+								background:
+									'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+								boxShadow:
+									'0 4px 15px rgba(102, 126, 234, 0.4)',
+								transition: 'all 0.3s ease',
+								'&:hover': {
+									transform: 'translateY(-2px)',
+									boxShadow:
+										'0 6px 20px rgba(102, 126, 234, 0.6)',
+									background:
+										'linear-gradient(135deg, #764ba2 0%, #667eea 100%)',
+								},
+							}}
+						>
+							{'Add New Task'}
+						</Button>
+					)}
+				</Box>
+
+				{showTaskCreationForm && (
+					<TaskForm onClose={() => setShowTaskCreationForm(false)} />
 				)}
-			</Box>
 
-			{showTaskCreationForm && (
-				<TaskForm onClose={() => setShowTaskCreationForm(false)} />
-			)}
-
-			<TaskList />
-		</Container>
+				<TaskList />
+			</Container>
+		</Box>
 	);
 };
