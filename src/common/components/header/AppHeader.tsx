@@ -122,7 +122,7 @@ export const AppHeader: React.FC = () => {
 						sx={{
 							transition: 'all 0.3s ease',
 							'&:hover': {
-								transform: 'rotate(360deg) scale(1.1)',
+								transform: 'rotate(180deg) scale(1.1)',
 								background:
 									theme.palette.mode === 'dark'
 										? 'rgba(0, 0, 0, 0.3)'
