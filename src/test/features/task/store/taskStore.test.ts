@@ -378,4 +378,56 @@ describe('useTaskStore', () => {
 			expect(tasks).toHaveLength(0);
 		});
 	});
+
+	describe('deleteAllTasks', () => {
+		it('should delete all tasks from the store', () => {
+			const task1: Task = {
+				id: 'task-1',
+				title: 'Task 1',
+				description: 'Description 1',
+				status: 'todo',
+				priority: 'low',
+				dueDate: '2026-01-20',
+				createdAt: '2026-01-15T10:00:00Z',
+				updatedAt: '2026-01-15T10:00:00Z',
+			};
+
+			const task2: Task = {
+				id: 'task-2',
+				title: 'Task 2',
+				description: 'Description 2',
+				status: 'in-progress',
+				priority: 'medium',
+				dueDate: '2026-01-25',
+				createdAt: '2026-01-16T10:00:00Z',
+				updatedAt: '2026-01-16T10:00:00Z',
+			};
+
+			const store = useTaskStore.getState();
+			store.tasks = [task1, task2];
+
+			store.deleteAllTasks();
+
+			const tasks = useTaskStore.getState().tasks;
+			expect(tasks).toHaveLength(0);
+			expect(localStorage.set).toHaveBeenCalledWith(
+				STORAGE_KEYS.TASKS,
+				[],
+			);
+		});
+
+		it('should handle deleting all tasks when store is already empty', () => {
+			const store = useTaskStore.getState();
+			store.tasks = [];
+
+			store.deleteAllTasks();
+
+			const tasks = useTaskStore.getState().tasks;
+			expect(tasks).toHaveLength(0);
+			expect(localStorage.set).toHaveBeenCalledWith(
+				STORAGE_KEYS.TASKS,
+				[],
+			);
+		});
+	});
 });
