@@ -145,6 +145,20 @@ export const TaskList: React.FC = () => {
 		saveFilterState(filterState);
 	}, [filterState]);
 
+	// Reset filters when all tasks are deleted with cleanup
+	useEffect(() => {
+		if (tasks.length === 0) {
+			const defaultFilterState: FilterState = {
+				statuses: [],
+				sortBy: 'createdAt',
+				sortOrder: 'asc',
+				searchQuery: '',
+			};
+			setFilterState(defaultFilterState);
+			setSearchQuery('');
+		}
+	}, [tasks.length]);
+
 	useEffect(() => {
 		const updateHeight = () => {
 			if (containerRef.current) {

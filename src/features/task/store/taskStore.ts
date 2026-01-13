@@ -73,4 +73,9 @@ export const useTaskStore = create<TaskStore>((set) => ({
 			return { tasks: updatedTasks };
 		});
 	},
+
+	deleteAllTasks: () => {
+		set({ tasks: [] });
+		saveTasksToStorage([]);
+	},
 }));

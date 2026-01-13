@@ -19,6 +19,7 @@ export interface TaskStore {
 	addTask: (formData: TaskFormData) => void;
 	updateTask: (id: string, formData: TaskFormData) => void;
 	deleteTask: (id: string) => void;
+	deleteAllTasks: () => void;
 	loadTasks: () => void;
 }
 

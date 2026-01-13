@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import DarkModeIcon from '@mui/icons-material/DarkMode';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import SettingsIcon from '@mui/icons-material/Settings';
 import {
@@ -17,9 +18,11 @@ import {
 	useTheme,
 } from '@mui/material';
 
+import { ConfirmationDialog } from 'src/common/components/dialog/ConfirmationDialog';
 import { useSnackbarStore } from 'src/common/store/snackbarStore';
 import { useThemeStore } from 'src/common/store/themeStore';
 import { STORAGE_KEYS } from 'src/constants/task';
+import { useTaskStore } from 'src/features/task/store/taskStore';
 import { sessionStorage } from 'src/utils/storage';
 
 export const AppHeader: React.FC = () => {
@@ -28,10 +31,12 @@ export const AppHeader: React.FC = () => {
 	const mode = useThemeStore((state) => state.mode);
 	const toggleTheme = useThemeStore((state) => state.toggleTheme);
 	const showSnackbar = useSnackbarStore((state) => state.showSnackbar);
+	const deleteAllTasks = useTaskStore((state) => state.deleteAllTasks);
 
 	const [userName, setUserName] = useState<string | null>(null);
 	const [settingsAnchorEl, setSettingsAnchorEl] =
 		useState<null | HTMLElement>(null);
+	const [isCleanupDialogOpen, setIsCleanupDialogOpen] = useState(false);
 
 	const isSettingsMenuOpen = Boolean(settingsAnchorEl);
 
@@ -55,6 +60,22 @@ export const AppHeader: React.FC = () => {
 		const newMode = mode === 'light' ? 'dark' : 'light';
 		showSnackbar(`Switched to ${newMode} theme`, 'success');
 		handleSettingsClose();
+	};
+
+	const handleCleanupClick = () => {
+		setIsCleanupDialogOpen(true);
+		handleSettingsClose();
+	};
+
+	const handleCleanupConfirm = () => {
+		deleteAllTasks();
+		sessionStorage.remove(STORAGE_KEYS.FILTER_STATE);
+		showSnackbar('Dashboard cleaned up successfully!', 'success');
+		setIsCleanupDialogOpen(false);
+	};
+
+	const handleCleanupCancel = () => {
+		setIsCleanupDialogOpen(false);
 	};
 
 	return (
@@ -167,9 +188,28 @@ export const AppHeader: React.FC = () => {
 							</ListItemIcon>
 							<ListItemText>Toggle Theme</ListItemText>
 						</MenuItem>
+						{location.pathname === '/dashboard' && (
+							<MenuItem
+								onClick={handleCleanupClick}
+								data-testid='cleanup-dashboard-menu-item'
+							>
+								<ListItemIcon>
+									<DeleteOutlineIcon fontSize='small' />
+								</ListItemIcon>
+								<ListItemText>Clean up dashboard</ListItemText>
+							</MenuItem>
+						)}
 					</Menu>
 				</Box>
 			</Toolbar>
+			<ConfirmationDialog
+				title='Clean up dashboard?'
+				modalOpen={isCleanupDialogOpen}
+				modalContent='This will delete all tasks and clear all filters. This action cannot be undone.'
+				handleYes={handleCleanupConfirm}
+				handleNo={handleCleanupCancel}
+				handleModalCLose={handleCleanupCancel}
+			/>
 		</AppBar>
 	);
 };
