@@ -5,6 +5,7 @@ import { ThemeProvider, createTheme, CssBaseline } from '@mui/material';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 
+import { ErrorBoundary } from 'src/app/ErrorBoundary';
 import { AppSnackbar } from 'src/common/components/snackbar/AppSnackbar';
 import { useThemeStore } from 'src/common/store/themeStore';
 
@@ -24,13 +25,15 @@ const App: React.FC = () => {
 	);
 
 	return (
-		<ThemeProvider theme={theme}>
-			<CssBaseline />
-			<LocalizationProvider dateAdapter={AdapterDayjs}>
-				<RouterProvider router={router} />
-				<AppSnackbar />
-			</LocalizationProvider>
-		</ThemeProvider>
+		<ErrorBoundary>
+			<ThemeProvider theme={theme}>
+				<CssBaseline />
+				<LocalizationProvider dateAdapter={AdapterDayjs}>
+					<RouterProvider router={router} />
+					<AppSnackbar />
+				</LocalizationProvider>
+			</ThemeProvider>
+		</ErrorBoundary>
 	);
 };
 
