@@ -3,6 +3,7 @@
 import path from 'path';
 
 import react from '@vitejs/plugin-react';
+import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig } from 'vite';
 import checker from 'vite-plugin-checker';
 
@@ -23,6 +24,11 @@ export default defineConfig({
 				initialIsOpen: false,
 			},
 			typescript: true,
+		}),
+		visualizer({
+			filename: 'dist/stats.html',
+			open: false,
+			gzipSize: true,
 		}),
 	],
 
