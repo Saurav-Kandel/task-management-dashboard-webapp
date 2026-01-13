@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
+import BarChartIcon from '@mui/icons-material/BarChart';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import HomeIcon from '@mui/icons-material/Home';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import SettingsIcon from '@mui/icons-material/Settings';
 import {
@@ -16,6 +18,7 @@ import {
 	MenuItem,
 	ListItemIcon,
 	ListItemText,
+	Tooltip,
 	useTheme,
 	Divider,
 } from '@mui/material';
@@ -29,6 +32,7 @@ import { sessionStorage } from 'src/utils/storage';
 
 export const AppHeader: React.FC = () => {
 	const location = useLocation();
+	const navigate = useNavigate();
 	const theme = useTheme();
 	const mode = useThemeStore((state) => state.mode);
 	const toggleTheme = useThemeStore((state) => state.toggleTheme);
@@ -180,6 +184,14 @@ export const AppHeader: React.FC = () => {
 		handleSettingsClose();
 	};
 
+	const handleStatsClick = () => {
+		navigate('/stats');
+	};
+
+	const handleHomeClick = () => {
+		navigate('/dashboard');
+	};
+
 	return (
 		<AppBar
 			position='static'
@@ -198,6 +210,7 @@ export const AppHeader: React.FC = () => {
 						flexGrow: 1,
 						fontWeight: 700,
 						fontSize: { xs: '1rem', sm: '1.25rem' },
+						marginRight: { xs: 1, sm: 2 },
 					}}
 				>
 					Task Management Dashboard
@@ -206,7 +219,7 @@ export const AppHeader: React.FC = () => {
 					sx={{
 						display: 'flex',
 						alignItems: 'center',
-						gap: 2,
+						gap: { xs: 1, sm: 2 },
 					}}
 				>
 					{userName && (
@@ -232,29 +245,77 @@ export const AppHeader: React.FC = () => {
 							</Typography>
 						</Box>
 					)}
-					<IconButton
-						color='inherit'
-						onClick={handleSettingsClick}
-						aria-label='settings'
-						aria-controls={
-							isSettingsMenuOpen ? 'settings-menu' : undefined
-						}
-						aria-haspopup='true'
-						aria-expanded={isSettingsMenuOpen ? 'true' : undefined}
-						data-testid='settings-button'
-						sx={{
-							transition: 'all 0.3s ease',
-							'&:hover': {
-								transform: 'rotate(180deg) scale(1.1)',
-								background:
-									theme.palette.mode === 'dark'
-										? 'rgba(0, 0, 0, 0.3)'
-										: 'rgba(255, 255, 255, 0.2)',
-							},
-						}}
-					>
-						<SettingsIcon />
-					</IconButton>
+					{location.pathname === '/dashboard' && (
+						<Tooltip title='View Statistics' arrow>
+							<IconButton
+								color='inherit'
+								onClick={handleStatsClick}
+								aria-label='view statistics'
+								data-testid='stats-button'
+								sx={{
+									transition: 'all 0.3s ease',
+									'&:hover': {
+										transform: 'scale(1.1)',
+										background:
+											theme.palette.mode === 'dark'
+												? 'rgba(0, 0, 0, 0.3)'
+												: 'rgba(255, 255, 255, 0.2)',
+									},
+								}}
+							>
+								<BarChartIcon />
+							</IconButton>
+						</Tooltip>
+					)}
+					{location.pathname === '/stats' && (
+						<Tooltip title='Go to Dashboard' arrow>
+							<IconButton
+								color='inherit'
+								onClick={handleHomeClick}
+								aria-label='go to dashboard'
+								data-testid='home-button'
+								sx={{
+									transition: 'all 0.3s ease',
+									'&:hover': {
+										transform: 'scale(1.1)',
+										background:
+											theme.palette.mode === 'dark'
+												? 'rgba(0, 0, 0, 0.3)'
+												: 'rgba(255, 255, 255, 0.2)',
+									},
+								}}
+							>
+								<HomeIcon />
+							</IconButton>
+						</Tooltip>
+					)}
+					<Tooltip title='Settings' arrow>
+						<IconButton
+							color='inherit'
+							onClick={handleSettingsClick}
+							aria-label='settings'
+							aria-controls={
+								isSettingsMenuOpen ? 'settings-menu' : undefined
+							}
+							aria-haspopup='true'
+							aria-expanded={
+								isSettingsMenuOpen ? 'true' : undefined
+							}
+							data-testid='settings-button'
+							sx={{
+								transition: 'all 0.3s ease',
+								'&:hover': {
+									transform: 'rotate(180deg) scale(1.1)',
+									background:
+										theme.palette.mode === 'dark'
+											? 'rgba(0, 0, 0, 0.3)'
+											: 'rgba(255, 255, 255, 0.2)',
+								},
+							}}
+						>
+							<SettingsIcon />
+						</IconButton>
+					</Tooltip>
 					<Menu
 						id='settings-menu'
 						data-testid='settings-menu-menu'
@@ -292,29 +353,27 @@ export const AppHeader: React.FC = () => {
 							<ListItemText>Toggle Theme</ListItemText>
 						</MenuItem>
 						{location.pathname === '/dashboard' && (
-							<>
-								<MenuItem
-									onClick={handleExportClick}
-									data-testid='export-tasks-menu-item'
-								>
-									<ListItemIcon>
-										<FileDownloadIcon fontSize='small' />
-									</ListItemIcon>
-									<ListItemText>Export tasks</ListItemText>
-								</MenuItem>
-								<Divider />
-								<MenuItem
-									onClick={handleCleanupClick}
-									data-testid='cleanup-dashboard-menu-item'
-								>
-									<ListItemIcon>
-										<DeleteOutlineIcon fontSize='small' />
-									</ListItemIcon>
-									<ListItemText>
-										Clean up dashboard
-									</ListItemText>
-								</MenuItem>
-							</>
+							<MenuItem
+								onClick={handleExportClick}
+								data-testid='export-tasks-menu-item'
+							>
+								<ListItemIcon>
+									<FileDownloadIcon fontSize='small' />
+								</ListItemIcon>
+								<ListItemText>Export tasks</ListItemText>
+							</MenuItem>
+						)}
+						{location.pathname === '/dashboard' && <Divider />}
+						{location.pathname === '/dashboard' && (
+							<MenuItem
+								onClick={handleCleanupClick}
+								data-testid='cleanup-dashboard-menu-item'
+							>
+								<ListItemIcon>
+									<DeleteOutlineIcon fontSize='small' />
+								</ListItemIcon>
+								<ListItemText>Clean up dashboard</ListItemText>
+							</MenuItem>
 						)}
 					</Menu>
 					<Menu
