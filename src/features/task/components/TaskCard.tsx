@@ -18,6 +18,7 @@ import {
 
 import { ConfirmationDialog } from 'src/common/components/dialog/ConfirmationDialog';
 import { OverflowTooltip } from 'src/common/components/tooltip/OverflowTooltip';
+import { useSnackbarStore } from 'src/common/store/snackbarStore';
 import type { TaskStatus, TaskCardProps } from 'src/features/task/domain/types';
 import { useTaskStore } from 'src/features/task/store/taskStore';
 import { formatDate, kebabToTitleCase } from 'src/utils/formatter';
@@ -32,6 +33,7 @@ const statusColors: Record<TaskStatus, 'default' | 'primary' | 'success'> = {
 
 export const TaskCard = ({ task }: TaskCardProps) => {
 	const deleteTask = useTaskStore((state) => state.deleteTask);
+	const showSnackbar = useSnackbarStore((state) => state.showSnackbar);
 
 	const isSmallScreen = useMediaQuery('(max-width: 425px)');
 
@@ -48,6 +50,7 @@ export const TaskCard = ({ task }: TaskCardProps) => {
 	const handleDelete = () => {
 		deleteTask(task.id);
 		setIsDeleteDialogOpen(false);
+		showSnackbar('Task deleted successfully!', 'success');
 	};
 
 	const handleEditDialogClose = () => {
@@ -65,6 +68,13 @@ export const TaskCard = ({ task }: TaskCardProps) => {
 					mb: 2,
 					borderLeft: `4px solid ${getColorByPriority(task.priority)}`,
 					opacity: task.status === 'completed' ? 0.8 : 1,
+					borderRadius: 3,
+					boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+					transition: 'all 0.3s ease',
+					'&:hover': {
+						transform: 'translateY(-4px)',
+						boxShadow: '0 8px 24px rgba(0, 0, 0, 0.15)',
+					},
 				}}
 			>
 				<CardContent>
@@ -143,7 +153,15 @@ export const TaskCard = ({ task }: TaskCardProps) => {
 						<IconButton
 							size='small'
 							onClick={handleEdit}
-							sx={{ mt: -1, mr: -1 }}
+							sx={{
+								mt: -1,
+								mr: -1,
+								transition: 'all 0.2s ease',
+								'&:hover': {
+									transform: 'scale(1.1)',
+									background: 'rgba(99, 102, 241, 0.1)',
+								},
+							}}
 							aria-label='edit task'
 						>
 							<EditIcon fontSize='small' />
@@ -151,7 +169,15 @@ export const TaskCard = ({ task }: TaskCardProps) => {
 						<IconButton
 							size='small'
 							onClick={() => setIsDeleteDialogOpen(true)}
-							sx={{ mt: -1, mr: -1 }}
+							sx={{
+								mt: -1,
+								mr: -1,
+								transition: 'all 0.2s ease',
+								'&:hover': {
+									transform: 'scale(1.1)',
+									background: 'rgba(244, 67, 54, 0.1)',
+								},
+							}}
 							aria-label='delete task'
 						>
 							<DeleteIcon fontSize='small' color='error' />
@@ -165,13 +191,21 @@ export const TaskCard = ({ task }: TaskCardProps) => {
 				onClose={handleEditDialogClose}
 				maxWidth='md'
 				fullWidth
+				PaperProps={{
+					sx: {
+						borderRadius: 3,
+						boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12)',
+					},
+				}}
 			>
 				<DialogTitle
 					sx={{
 						display: 'flex',
 						justifyContent: 'space-between',
 						alignItems: 'center',
-						padding: 1,
+						padding: 2,
+						background:
+							'linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%)',
 					}}
 				>
 					Edit Task

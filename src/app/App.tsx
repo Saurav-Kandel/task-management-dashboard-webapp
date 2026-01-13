@@ -1,25 +1,37 @@
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import React, { useMemo } from 'react';
+import { RouterProvider } from 'react-router-dom';
 
+import { ThemeProvider, createTheme, CssBaseline } from '@mui/material';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 
-import { TaskDashboard } from 'src/features/task/pages/TaskDashboard';
+import { AppSnackbar } from 'src/common/components/snackbar/AppSnackbar';
+import { useThemeStore } from 'src/common/store/themeStore';
+
+import { router } from './router';
 
 import 'src/styles/App.css';
 
-const router = createBrowserRouter([
-	{
-		path: '/',
-		element: <TaskDashboard />,
-	},
-]);
+const App: React.FC = () => {
+	const mode = useThemeStore((state) => state.mode);
 
-function App() {
-	return (
-		<LocalizationProvider dateAdapter={AdapterDayjs}>
-			<RouterProvider router={router} />
-		</LocalizationProvider>
+	const theme = useMemo(
+		() =>
+			createTheme({
+				palette: { mode },
+			}),
+		[mode],
 	);
-}
+
+	return (
+		<ThemeProvider theme={theme}>
+			<CssBaseline />
+			<LocalizationProvider dateAdapter={AdapterDayjs}>
+				<RouterProvider router={router} />
+				<AppSnackbar />
+			</LocalizationProvider>
+		</ThemeProvider>
+	);
+};
 
 export default App;

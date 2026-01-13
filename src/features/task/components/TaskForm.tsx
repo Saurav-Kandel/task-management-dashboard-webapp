@@ -15,6 +15,7 @@ import {
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs, { type Dayjs } from 'dayjs';
 
+import { useSnackbarStore } from 'src/common/store/snackbarStore';
 import {
 	DEFAULT_DUE_AFTER_DAYS,
 	DEFAULT_PRIORITY,
@@ -54,6 +55,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
 }) => {
 	const addTask = useTaskStore((state) => state.addTask);
 	const updateTask = useTaskStore((state) => state.updateTask);
+	const showSnackbar = useSnackbarStore((state) => state.showSnackbar);
 	const isEditMode = !!initialData && !!taskId;
 
 	const {
@@ -79,9 +81,11 @@ export const TaskForm: React.FC<TaskFormProps> = ({
 	const onSubmit = (data: TaskFormData) => {
 		if (isEditMode && taskId) {
 			updateTask(taskId, data);
+			showSnackbar('Task updated successfully!', 'success');
 		} else {
 			addTask(data);
 			reset();
+			showSnackbar('Task created successfully!', 'success');
 		}
 		onClose();
 	};
@@ -91,7 +95,12 @@ export const TaskForm: React.FC<TaskFormProps> = ({
 			sx={{
 				mb: 2,
 				borderLeft: `4px solid ${getColorByPriority(priority)}`,
-				boxShadow: 2,
+				boxShadow: '0 4px 16px rgba(0, 0, 0, 0.1)',
+				borderRadius: 3,
+				transition: 'all 0.3s ease',
+				'&:hover': {
+					boxShadow: '0 8px 24px rgba(0, 0, 0, 0.15)',
+				},
 			}}
 		>
 			<CardContent>
@@ -115,6 +124,14 @@ export const TaskForm: React.FC<TaskFormProps> = ({
 								'& .MuiInput-input': {
 									fontSize: { xs: '1rem', sm: '1.25rem' },
 									fontWeight: 500,
+								},
+								'& .MuiInput-underline:before': {
+									borderBottomColor:
+										'rgba(99, 102, 241, 0.2)',
+								},
+								'& .MuiInput-underline:hover:before': {
+									borderBottomColor:
+										'rgba(99, 102, 241, 0.4)',
 								},
 							}}
 						/>
@@ -279,7 +296,23 @@ export const TaskForm: React.FC<TaskFormProps> = ({
 								<Button
 									type='submit'
 									variant='contained'
-									sx={{ width: { xs: '100%', sm: 'auto' } }}
+									sx={{
+										width: { xs: '100%', sm: 'auto' },
+										borderRadius: 2,
+										fontWeight: 600,
+										background:
+											'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+										boxShadow:
+											'0 4px 15px rgba(102, 126, 234, 0.4)',
+										transition: 'all 0.3s ease',
+										'&:hover': {
+											transform: 'translateY(-2px)',
+											boxShadow:
+												'0 6px 20px rgba(102, 126, 234, 0.6)',
+											background:
+												'linear-gradient(135deg, #764ba2 0%, #667eea 100%)',
+										},
+									}}
 								>
 									{isEditMode ? 'Update Task' : 'Save Task'}
 								</Button>
