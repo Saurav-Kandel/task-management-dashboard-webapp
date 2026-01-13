@@ -1,7 +1,13 @@
-import React, { useMemo } from 'react';
+import React, { Suspense, useMemo } from 'react';
 import { RouterProvider } from 'react-router-dom';
 
-import { ThemeProvider, createTheme, CssBaseline } from '@mui/material';
+import {
+	CircularProgress,
+	ThemeProvider,
+	createTheme,
+	CssBaseline,
+	Box,
+} from '@mui/material';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 
@@ -29,7 +35,22 @@ const App: React.FC = () => {
 			<ThemeProvider theme={theme}>
 				<CssBaseline />
 				<LocalizationProvider dateAdapter={AdapterDayjs}>
-					<RouterProvider router={router} />
+					<Suspense
+						fallback={
+							<Box
+								sx={{
+									display: 'flex',
+									justifyContent: 'center',
+									alignItems: 'center',
+									minHeight: '100vh',
+								}}
+							>
+								<CircularProgress />
+							</Box>
+						}
+					>
+						<RouterProvider router={router} />
+					</Suspense>
 					<AppSnackbar />
 				</LocalizationProvider>
 			</ThemeProvider>
