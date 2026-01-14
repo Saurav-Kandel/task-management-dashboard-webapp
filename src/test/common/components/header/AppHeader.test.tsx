@@ -13,6 +13,15 @@ import { STORAGE_KEYS } from 'src/constants/task';
 import { useTaskStore } from 'src/features/task/store/taskStore';
 import { sessionStorage } from 'src/utils/storage';
 
+const mockNavigate = vi.fn();
+vi.mock('react-router-dom', async () => {
+	const actual = await vi.importActual('react-router-dom');
+	return {
+		...actual,
+		useNavigate: () => mockNavigate,
+	};
+});
+
 // Mock stores
 vi.mock('src/common/store/themeStore', () => ({
 	useThemeStore: vi.fn(),
@@ -55,6 +64,7 @@ describe('AppHeader', () => {
 	beforeEach(() => {
 		cleanup();
 		vi.clearAllMocks();
+		mockNavigate.mockClear();
 		global.URL.createObjectURL = vi.fn(() => 'blob:mock-url');
 		global.URL.revokeObjectURL = vi.fn();
 
@@ -721,6 +731,28 @@ describe('AppHeader', () => {
 			createElementSpy.mockRestore();
 			appendChildSpy.mockRestore();
 			removeChildSpy.mockRestore();
+		});
+	});
+
+	describe('Navigation buttons', () => {
+		it('should navigate to stats page when stats button is clicked', async () => {
+			const user = userEvent.setup();
+			renderAppHeader(['/dashboard']);
+
+			const statsButton = screen.getByTestId('stats-button');
+			await user.click(statsButton);
+
+			expect(mockNavigate).toHaveBeenCalledWith('/stats');
+		});
+
+		it('should navigate to dashboard when home button is clicked', async () => {
+			const user = userEvent.setup();
+			renderAppHeader(['/stats']);
+
+			const homeButton = screen.getByTestId('home-button');
+			await user.click(homeButton);
+
+			expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
 		});
 	});
 });

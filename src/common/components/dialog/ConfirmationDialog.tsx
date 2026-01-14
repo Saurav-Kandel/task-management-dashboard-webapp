@@ -36,7 +36,7 @@ export const ConfirmationDialog: React.FC<IConfirmationDialogProps> = ({
 			onClose={handleModalCLose ? handleModalCLose : handleNo}
 		>
 			<DialogContent>
-				<Typography fontSize={'18px'} fontWeight={600}>
+				<Typography component='div' fontSize={'18px'} fontWeight={600}>
 					{title}
 				</Typography>
 				<Box
@@ -58,7 +58,11 @@ export const ConfirmationDialog: React.FC<IConfirmationDialogProps> = ({
 						textAlign: 'center',
 					}}
 				>
-					<Typography color='text.secondary' fontSize={'12px'}>
+					<Typography
+						component='div'
+						color='text.secondary'
+						fontSize={'12px'}
+					>
 						{modalContent}
 					</Typography>
 				</Box>

@@ -13,10 +13,9 @@ import {
 } from 'recharts';
 
 import { TASK_STATUSES } from 'src/constants/task';
+import type { StatusData, PriorityData } from 'src/features/stats/domain/types';
 import type { TaskStatus, TaskPriority } from 'src/features/task/domain/types';
 import { useTaskStore } from 'src/features/task/store/taskStore';
-
-import type { StatusData, PriorityData } from './types';
 
 export const StatsPage: React.FC = () => {
 	const theme = useTheme();
