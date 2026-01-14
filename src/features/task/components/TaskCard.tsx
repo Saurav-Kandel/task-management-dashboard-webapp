@@ -9,7 +9,6 @@ import {
 	Typography,
 	Chip,
 	Box,
-	useMediaQuery,
 	IconButton,
 	Dialog,
 	DialogTitle,
@@ -34,8 +33,6 @@ const statusColors: Record<TaskStatus, 'default' | 'primary' | 'success'> = {
 export const TaskCard = ({ task }: TaskCardProps) => {
 	const deleteTask = useTaskStore((state) => state.deleteTask);
 	const showSnackbar = useSnackbarStore((state) => state.showSnackbar);
-
-	const isSmallScreen = useMediaQuery('(max-width: 425px)');
 
 	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 	const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -128,6 +125,11 @@ export const TaskCard = ({ task }: TaskCardProps) => {
 									gap: 1,
 									flexWrap: 'wrap',
 									mt: 2,
+									minHeight: { xs: '64px', md: 'auto' },
+									alignContent: {
+										xs: 'flex-end',
+										md: 'flex-start',
+									},
 								}}
 							>
 								<Chip
@@ -140,7 +142,6 @@ export const TaskCard = ({ task }: TaskCardProps) => {
 										backgroundColor: getColorByPriority(
 											task.priority,
 										),
-										mr: isSmallScreen ? 7 : 0,
 									}}
 								/>
 								<Chip
