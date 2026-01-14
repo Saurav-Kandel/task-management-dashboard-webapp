@@ -13,6 +13,7 @@ import {
 	Dialog,
 	DialogTitle,
 	DialogContent,
+	useMediaQuery,
 } from '@mui/material';
 
 import { ConfirmationDialog } from 'src/common/components/dialog/ConfirmationDialog';
@@ -33,6 +34,8 @@ const statusColors: Record<TaskStatus, 'default' | 'primary' | 'success'> = {
 export const TaskCard = ({ task }: TaskCardProps) => {
 	const deleteTask = useTaskStore((state) => state.deleteTask);
 	const showSnackbar = useSnackbarStore((state) => state.showSnackbar);
+
+	const isSmallScreen = useMediaQuery('(max-width: 425px)');
 
 	const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 	const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -125,11 +128,10 @@ export const TaskCard = ({ task }: TaskCardProps) => {
 									gap: 1,
 									flexWrap: 'wrap',
 									mt: 2,
-									minHeight: { xs: '64px', md: 'auto' },
-									alignContent: {
-										xs: 'flex-end',
-										md: 'flex-start',
-									},
+									minHeight: isSmallScreen ? '64px' : 'auto',
+									alignContent: isSmallScreen
+										? 'flex-end'
+										: 'flex-start',
 								}}
 							>
 								<Chip
