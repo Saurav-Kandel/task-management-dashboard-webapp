@@ -39,6 +39,12 @@ export default defineConfig({
 		testTimeout: 4000,
 		css: false,
 		include: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
+		exclude: [
+			'**/node_modules/**',
+			'**/dist/**',
+			'**/coverage/**',
+			'**/*.stories.{js,jsx,ts,tsx}',
+		],
 		coverage: {
 			provider: 'v8',
 			reporter: ['text', 'html'],
@@ -46,6 +52,7 @@ export default defineConfig({
 			include: ['src/**/*.{js,jsx,ts,tsx}'],
 			exclude: [
 				'src/**/*.{test,spec}.{js,jsx,ts,tsx}',
+				'src/**/*.stories.{js,jsx,ts,tsx}',
 				'src/test/**',
 				'src/main.tsx',
 				'src/external-modules.d.ts',
